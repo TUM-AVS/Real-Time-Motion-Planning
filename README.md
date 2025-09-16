@@ -85,7 +85,8 @@ Connect the embedded board (NXP Evaluation Board or ARM Cortex-R Automotive Deve
 3. **Build the Application**
 
    Run the docker container:
-   ```bash
+    ```bash
+    cd..
     chmod +x launch_autoware_actuation_demo_docker.sh
     ./launch_autoware_actuation_demo_docker.sh
     ```
@@ -131,3 +132,4 @@ Connect the embedded board (NXP Evaluation Board or ARM Cortex-R Automotive Deve
 2. Additionally, install roslibpy.
 
 3. Run `python3 main.py` inside `Frenetix-Motion-Planner`.
+</details>
