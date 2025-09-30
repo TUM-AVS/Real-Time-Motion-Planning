@@ -1,3 +1,16 @@
+# Replacement of Boost Library
+Since boost library cannot be built using west, we need to substitute some functionalities in the cartesian to curvilinear coordinate system converter (found on /src/cldc/). Some functions are substituted by reimplementing them from scratch:
+
+- pointInPolygon
+
+Some functions and datatypes are replaced by using Clipper2 library:
+- polygonWithinPolygon
+- point_type, polygon_type, mpolygon_type
+
+Therefore some interface functions are also created in order to interact with Clipper2:
+- polylineToClipperPath
+
+
 # Building and Flashing
 ## Building
 Steps to build a zephyr application that lies in the zephyr directory:
