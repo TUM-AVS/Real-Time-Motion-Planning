@@ -46,21 +46,40 @@ RUN apt-get update && \
     apt install --no-install-recommends -y ninja-build && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Install west
-RUN pip3 install -U west
+# # Install west
+# RUN pip3 install -U west
 
-ENV ZEPHYR_SDK_INSTALL_DIR=/opt/zephyr-sdk-${ZSDK_VERSION}
+# ENV ZEPHYR_SDK_INSTALL_DIR=/opt/zephyr-sdk-${ZSDK_VERSION}
 
-# Install Zephyr SDK
-RUN wget -q --show-progress --progress=bar:force:noscroll \
-    https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZSDK_VERSION}/zephyr-sdk-${ZSDK_VERSION}_linux-${BUILD_ARCH}.tar.xz && \
-    tar xf zephyr-sdk-${ZSDK_VERSION}_linux-${BUILD_ARCH}.tar.xz -C /opt \
-        zephyr-sdk-${ZSDK_VERSION}/arm-zephyr-eabi/ \
-        zephyr-sdk-${ZSDK_VERSION}/setup.sh \
-        zephyr-sdk-${ZSDK_VERSION}/cmake \
-        zephyr-sdk-${ZSDK_VERSION}/sdk_toolchains \
-        zephyr-sdk-${ZSDK_VERSION}/sdk_version && \
-    ${ZEPHYR_SDK_INSTALL_DIR}/setup.sh -c -t arm-zephyr-eabi && \
-    rm "zephyr-sdk-${ZSDK_VERSION}_linux-${BUILD_ARCH}.tar.xz"
+# # Install Zephyr SDK
+# RUN wget -q --show-progress --progress=bar:force:noscroll \
+#     https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZSDK_VERSION}/zephyr-sdk-${ZSDK_VERSION}_linux-${BUILD_ARCH}.tar.xz && \
+#     tar xf zephyr-sdk-${ZSDK_VERSION}_linux-${BUILD_ARCH}.tar.xz -C /opt \
+#         zephyr-sdk-${ZSDK_VERSION}/arm-zephyr-eabi/ \
+#         zephyr-sdk-${ZSDK_VERSION}/setup.sh \
+#         zephyr-sdk-${ZSDK_VERSION}/cmake \
+#         zephyr-sdk-${ZSDK_VERSION}/sdk_toolchains \
+#         zephyr-sdk-${ZSDK_VERSION}/sdk_version && \
+#     ${ZEPHYR_SDK_INSTALL_DIR}/setup.sh -c -t arm-zephyr-eabi && \
+#     rm "zephyr-sdk-${ZSDK_VERSION}_linux-${BUILD_ARCH}.tar.xz"
 
-USER $UID
+# USER $UID
+
+# Clone actuation-demo repo
+WORKDIR /home/$USER
+RUN git clone https://gitlab.arm.com/automotive-and-industrial/safety-island/actuation-demo.git -b v2.0
+WORKDIR actuation-demo
+
+# Initialize and update submodules
+RUN git submodule init && git submodule update
+
+# Install Zephyr Python requirements
+RUN pip3 install -r zephyr/scripts/requirements-base.txt
+
+# Add your rt_motion_planning module into the repo
+COPY rt_motion_planning ./rt_motion_planning
+
+# Replace actuation_packages and build.sh with your versions
+COPY actuation_packages ./actuation_packages
+COPY build.sh ./build.sh
+RUN chmod +x build.sh
