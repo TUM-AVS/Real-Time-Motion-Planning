@@ -1,0 +1,5 @@
+to build: 
+docker build -t zephyr-autoware .
+
+to run: 
+docker run -it --rm zephyr-autoware /bin/bash
