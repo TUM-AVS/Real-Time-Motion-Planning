@@ -46,25 +46,6 @@ RUN apt-get update && \
     apt install --no-install-recommends -y ninja-build && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# # Install west
-# RUN pip3 install -U west
-
-# ENV ZEPHYR_SDK_INSTALL_DIR=/opt/zephyr-sdk-${ZSDK_VERSION}
-
-# # Install Zephyr SDK
-# RUN wget -q --show-progress --progress=bar:force:noscroll \
-#     https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZSDK_VERSION}/zephyr-sdk-${ZSDK_VERSION}_linux-${BUILD_ARCH}.tar.xz && \
-#     tar xf zephyr-sdk-${ZSDK_VERSION}_linux-${BUILD_ARCH}.tar.xz -C /opt \
-#         zephyr-sdk-${ZSDK_VERSION}/arm-zephyr-eabi/ \
-#         zephyr-sdk-${ZSDK_VERSION}/setup.sh \
-#         zephyr-sdk-${ZSDK_VERSION}/cmake \
-#         zephyr-sdk-${ZSDK_VERSION}/sdk_toolchains \
-#         zephyr-sdk-${ZSDK_VERSION}/sdk_version && \
-#     ${ZEPHYR_SDK_INSTALL_DIR}/setup.sh -c -t arm-zephyr-eabi && \
-#     rm "zephyr-sdk-${ZSDK_VERSION}_linux-${BUILD_ARCH}.tar.xz"
-
-# USER $UID
-
 # Clone actuation-demo repo
 WORKDIR /home/$USER
 RUN git clone https://gitlab.arm.com/automotive-and-industrial/safety-island/actuation-demo.git -b v2.0
@@ -83,3 +64,26 @@ COPY rt_motion_planning ./rt_motion_planning
 COPY actuation_packages ./actuation_packages
 COPY build.sh ./build.sh
 RUN chmod +x build.sh
+
+# Install additional dependencies and set up Zephyr SDK
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get install --no-install-recommends -y \
+      git cmake ninja-build gperf \
+      ccache dfu-util device-tree-compiler wget python3-dev python3-venv python3-tk \
+      xz-utils file make gcc gcc-multilib g++-multilib libsdl2-dev libmagic1 && \
+    apt-get clean && rm -rf /var/lib/apt/lists/* && \
+    \
+    # Create venv and install west
+    python3 -m venv /home/$USER/zephyrproject/.venv && \
+    /home/$USER/zephyrproject/.venv/bin/pip install --upgrade pip && \
+    /home/$USER/zephyrproject/.venv/bin/pip install west && \
+    \
+    # Initialize Zephyr project
+    /home/$USER/zephyrproject/.venv/bin/west init /home/$USER/zephyrproject && \
+    cd /home/$USER/zephyrproject && \
+    /home/$USER/zephyrproject/.venv/bin/west update && \
+    /home/$USER/zephyrproject/.venv/bin/west zephyr-export && \
+    /home/$USER/zephyrproject/.venv/bin/west packages pip --install && \
+    cd /home/$USER/zephyrproject/zephyr && \
+    /home/$USER/zephyrproject/.venv/bin/west sdk install
