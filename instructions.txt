@@ -6,7 +6,7 @@ docker run -it --rm zephyr_sdk-autoware /bin/bash
 
 to push:
 docker login gitlab.lrz.de:5005
-docker tag zephyr-autoware \
+docker tag zephyr_sdk-autoware \
   gitlab.lrz.de:5005/autonomous-vehicle-systems/tum-planning/frenetix/glenn_tungka_real_time_motion_planning/zephyr-autoware:latest
 10:33
 docker push gitlab.lrz.de:5005/autonomous-vehicle-systems/tum-planning/frenetix/glenn_tungka_real_time_motion_planning/zephyr-autoware:latest
