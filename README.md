@@ -31,35 +31,23 @@ Connect the embedded board (NXP Evaluation Board or ARM Cortex-R Automotive Deve
 <details>
 <summary><strong>⚙️ Zephyr RTOS Setup (rt_motion_planning)</strong></summary>
 
-1. **Install Required Tools**
+1. **Build and Run the Docker Container**
 
-   Follow [Zephyr's Getting Started Guide](https://docs.zephyrproject.org/latest/develop/getting_started/index.html)
-
-2. **Clone & Configure the Project**
-
+   Open the terminal and run:
    ```bash
-   git clone https://gitlab.arm.com/automotive-and-industrial/safety-island/actuation-demo.git -b v2.1
-   cd actuation-demo
-   git submodule init
-   git submodule update
-   pip3 install -r zephyr/scripts/requirements-base.txt
-   west init -l zephyr_app
-   west update
-   west zephyr-export
+   docker build -t zephyr_sdk-autoware .
+   docker run -it --rm zephyr_sdk-autoware /bin/bash
    ```
+2. **Build the Application**
 
-3. **Add the Planner Module**
-
-   Place the `rt_motion_planning` directory into the root of the actuation-demo repo.
-
-4. **Build the Application**
+   Inside the container, run:
 
    ```bash
    west build -b s32z270dc2_rtu0_r52@D rt_motion_planning
    ```
    > ✅ For ARM board: add `-DEXTRA_DTC_OVERLAY_FILE=arm_ethernet.overlay` to enable Ethernet.
 
-5. **Flash the Board**
+3. **Flash the Board**
 
    ```bash
    west debug --s32ds-path=/usr/local/NXP/S32DS.3.6.3 --elf-file ~/actuation-demo/build/zephyr/zephyr.elf --tool-opt='--batch'
@@ -70,42 +58,26 @@ Connect the embedded board (NXP Evaluation Board or ARM Cortex-R Automotive Deve
 <details>
 <summary><strong>⚙️ Communication Bridge Setup (actuation_packages & build.sh)</strong></summary>
 
-1. **Clone the Project**
+1. **Build and Run the Docker Container**
 
+   In case you have not built and run the container yet, open the terminal and run:
    ```bash
-   git clone https://gitlab.arm.com/automotive-and-industrial/safety-island/actuation-demo.git -b v2.1
-   cd actuation-demo
+   docker build -t zephyr_sdk-autoware .
+   docker run -it --rm zephyr_sdk-autoware /bin/bash
    ```
 
-2. **Replace the Packages and Files**
+2. **Build the Application**
 
-   Replace `actuation_packages` in actuation-demo with the `actuation_packages` from this repo.
-   Do the same with `build.sh`.
-
-3. **Build the Application**
-
-   Run the docker container:
-    ```bash
-    cd..
-    chmod +x launch_autoware_actuation_demo_docker.sh
-    ./launch_autoware_actuation_demo_docker.sh
-    ```
-
-    This script performs the following steps:
-
-    - Enables X11 forwarding on the host (necessary for GUI applications inside Docker).
-    - Starts the Docker container with proper environment variables and volume mounts for X11 and authentication.
-
-    Inside the container run:
+    Inside the container, run:
    ```bash
    ./build.sh
    ```
 
-4. **Run the Application**
+3. **Run the Application**
 
-    Inside the container, install [tmux](https://github.com/tmux/tmux/wiki/Installing). Then open two windows.
+    Run [tmux](https://github.com/tmux/tmux/wiki/Installing). Then open two windows.
 
-    On both windows, run;
+    On both windows, run:
     ```bash
     source install/setup.bash
     export ROS_DOMAIN_ID=1
