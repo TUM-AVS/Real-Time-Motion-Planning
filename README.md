@@ -36,7 +36,7 @@ Connect the embedded board (NXP Evaluation Board or ARM Cortex-R Automotive Deve
    Open the terminal and run:
    ```bash
    docker build -t zephyr_sdk-autoware .
-   docker run -it --rm zephyr_sdk-autoware /bin/bash
+   docker run -it --rm --net=host zephyr_sdk-autoware /bin/bash
    ```
 2. **Build the Application**
 
@@ -63,7 +63,7 @@ Connect the embedded board (NXP Evaluation Board or ARM Cortex-R Automotive Deve
    In case you have not built and run the container yet, open the terminal and run:
    ```bash
    docker build -t zephyr_sdk-autoware .
-   docker run -it --rm zephyr_sdk-autoware /bin/bash
+   docker run -it --rm --net=host zephyr_sdk-autoware /bin/bash
    ```
 
 2. **Build the Application**
