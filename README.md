@@ -68,10 +68,18 @@ Connect the embedded board (NXP Evaluation Board or ARM Cortex-R Automotive Deve
 
 2. **Build the Application**
 
-    Inside the container, run:
+   Inside the container, run:
+   - For Linux host PC:
    ```bash
    ./build.sh
    ```
+   - For Windows host PC: 
+   ```bash
+   apt-get update && apt-get install -y dos2unix
+   dos2unix build.sh
+   ./build.sh
+   ```
+
 
 3. **Run the Application**
 
